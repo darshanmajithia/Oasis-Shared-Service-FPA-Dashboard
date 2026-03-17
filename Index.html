@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oasis Shared Service | FP&A Dashboard | Darshan Majithia</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg-primary: #0B0E17;
+    --bg-card: #111827;
+    --bg-card-hover: #1a2235;
+    --bg-surface: #1E293B;
+    --border: #1E293B;
+    --border-accent: #334155;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --accent-blue: #3B82F6;
+    --accent-cyan: #06B6D4;
+    --accent-purple: #8B5CF6;
+    --accent-green: #10B981;
+    --accent-amber: #F59E0B;
+    --accent-red: #EF4444;
+    --accent-pink: #EC4899;
+    --gradient-blue: linear-gradient(135deg, #3B82F6, #06B6D4);
+    --gradient-purple: linear-gradient(135deg, #8B5CF6, #EC4899);
+    --gradient-green: linear-gradient(135deg, #10B981, #06B6D4);
+    --gradient-amber: linear-gradient(135deg, #F59E0B, #EF4444);
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(180deg, #111827 0%, var(--bg-primary) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-blue);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    color: white;
+  }
+
+  .header-title h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .header-title span {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .period-selector {
+    display: flex;
+    background: var(--bg-surface);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .period-btn {
+    padding: 6px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .period-btn.active {
+    background: var(--accent-blue);
+    color: white;
+  }
+
+  .period-btn:hover:not(.active) {
+    color: var(--text-primary);
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent-green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .header-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== TABS ===== */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    padding: 0 32px;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab {
+    padding: 14px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .tab:hover { color: var(--text-secondary); }
+  .tab.active {
+    color: var(--accent-blue);
+    border-bottom-color: var(--accent-blue);
+  }
+
+  /* ===== MAIN ===== */
+  .main { padding: 24px 32px 60px; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== KPI CARDS ===== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .kpi-card:nth-child(1)::before { background: var(--gradient-blue); }
+  .kpi-card:nth-child(2)::before { background: var(--gradient-green); }
+  .kpi-card:nth-child(3)::before { background: var(--gradient-purple); }
+  .kpi-card:nth-child(4)::before { background: var(--gradient-amber); }
+  .kpi-card:nth-child(5)::before { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue)); }
+
+  .kpi-card:hover { border-color: var(--border-accent); background: var(--bg-card-hover); }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .kpi-change {
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .kpi-change.positive { color: var(--accent-green); }
+  .kpi-change.negative { color: var(--accent-red); }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ===== CHART CARDS ===== */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .chart-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .card-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-b2b { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+  .badge-b2c { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+  .badge-crypto { background: rgba(245,158,11,0.15); color: var(--accent-amber); }
+  .badge-all { background: rgba(16,185,129,0.15); color: var(--accent-green); }
+
+  .chart-container {
+    position: relative;
+    height: 260px;
+  }
+
+  .chart-container-sm {
+    position: relative;
+    height: 200px;
+  }
+
+  /* ===== VARIANCE TABLE ===== */
+  .variance-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12.5px;
+  }
+
+  .variance-table thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  .variance-table thead th:first-child { border-radius: 8px 0 0 0; }
+  .variance-table thead th:last-child { border-radius: 0 8px 0 0; }
+
+  .variance-table tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  .variance-table tbody td:first-child {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .variance-table tbody tr:hover { background: var(--bg-card-hover); }
+
+  .var-positive { color: var(--accent-green); }
+  .var-negative { color: var(--accent-red); }
+  .var-neutral { color: var(--text-muted); }
+
+  .commentary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    font-style: italic;
+    max-width: 280px;
+    line-height: 1.4;
+  }
+
+  /* ===== SCENARIO PANEL ===== */
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .scenario-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .scenario-card h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .scenario-card .scenario-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .scenario-card .scenario-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .scenario-card .scenario-label {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .scenario-base { border-top: 3px solid var(--accent-blue); }
+  .scenario-base .scenario-value { color: var(--accent-blue); }
+  .scenario-bull { border-top: 3px solid var(--accent-green); }
+  .scenario-bull .scenario-value { color: var(--accent-green); }
+  .scenario-bear { border-top: 3px solid var(--accent-red); }
+  .scenario-bear .scenario-value { color: var(--accent-red); }
+
+  /* ===== CRYPTO METRICS ===== */
+  .crypto-metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .crypto-metric {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+
+  .crypto-metric-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .crypto-metric-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .crypto-metric-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ===== SECTION TITLE ===== */
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ===== WATERMARK ===== */
+  .watermark {
+    text-align: center;
+    padding: 40px 0 20px;
+    font-size: 11px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+
+  .watermark strong { color: var(--text-secondary); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1200px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .chart-grid, .chart-grid-3 { grid-template-columns: 1fr; }
+    .scenario-grid { grid-template-columns: 1fr; }
+    .crypto-metrics-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .main { padding: 16px; }
+    .header { padding: 16px; }
+    .tab-bar { padding: 0 16px; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">OS</div>
+    <div class="header-title">
+      <h1>Oasis Shared Service</h1>
+      <span>FP&A Command Center</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="period-selector">
+      <button class="period-btn" onclick="setPeriod(this)">MTD</button>
+      <button class="period-btn active" onclick="setPeriod(this)">QTD</button>
+      <button class="period-btn" onclick="setPeriod(this)">YTD</button>
+      <button class="period-btn" onclick="setPeriod(this)">TTM</button>
+    </div>
+    <div class="header-meta">
+      <div class="live-dot"></div>
+      Q1 2026 &nbsp;|&nbsp; As of 17 Mar 2026
+    </div>
+  </div>
+</div>
+
+<!-- ===== TABS ===== -->
+<div class="tab-bar">
+  <div class="tab active" onclick="switchTab('overview', this)">Overview</div>
+  <div class="tab" onclick="switchTab('b2b', this)">B2B Merchants</div>
+  <div class="tab" onclick="switchTab('b2c', this)">B2C Consumer</div>
+  <div class="tab" onclick="switchTab('crypto', this)">Crypto & Treasury</div>
+  <div class="tab" onclick="switchTab('variance', this)">Variance Analysis</div>
+  <div class="tab" onclick="switchTab('scenarios', this)">Scenario Planning</div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+  <!-- ========== TAB: OVERVIEW ========== -->
+  <div id="tab-overview" class="tab-content active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Processing Volume</div>
+        <div class="kpi-value">$2.41B</div>
+        <div class="kpi-change positive">&#9650; 28.4% vs Q4</div>
+        <div class="kpi-sub">B2B: $1.67B | B2C: $0.74B</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net Revenue</div>
+        <div class="kpi-value">$38.2M</div>
+        <div class="kpi-change positive">&#9650; 22.1% vs Q4</div>
+        <div class="kpi-sub">Take rate: 1.59% blended</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gross Margin</div>
+        <div class="kpi-value">62.3%</div>
+        <div class="kpi-change negative">&#9660; 1.8pp vs Q4</div>
+        <div class="kpi-sub">Network fees +14% on Ethereum</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Customers</div>
+        <div class="kpi-value">847K</div>
+        <div class="kpi-change positive">&#9650; 31.2% vs Q4</div>
+        <div class="kpi-sub">B2B: 2,340 | B2C: 845K</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CAC / LTV Ratio</div>
+        <div class="kpi-value">3.8x</div>
+        <div class="kpi-change positive">&#9650; 0.4x vs Q4</div>
+        <div class="kpi-sub">Payback: 7.2 months</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Revenue & Volume Trend (Monthly)</div>
+          <span class="card-badge badge-all">All Segments</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="revenueVolumeChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Revenue Mix by Segment</div>
+          <span class="card-badge badge-all">Q1 2026</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="revenueMixChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Unit Economics by Channel</div>
+          <span class="card-badge badge-all">Q1 2026</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="unitEconChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Margin Waterfall — Budget vs Actual</div>
+          <span class="card-badge badge-all">Q1 2026</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="marginWaterfallChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: B2B ========== -->
+  <div id="tab-b2b" class="tab-content">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Merchant TPV</div>
+        <div class="kpi-value">$1.67B</div>
+        <div class="kpi-change positive">&#9650; 24.6% vs Q4</div>
+        <div class="kpi-sub">4.2M transactions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Merchant Revenue</div>
+        <div class="kpi-value">$24.8M</div>
+        <div class="kpi-change positive">&#9650; 18.3% vs Q4</div>
+        <div class="kpi-sub">Processing fees + spreads</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Merchants</div>
+        <div class="kpi-value">2,340</div>
+        <div class="kpi-change positive">&#9650; 312 new</div>
+        <div class="kpi-sub">Retention: 94.1%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Revenue / Merchant</div>
+        <div class="kpi-value">$10.6K</div>
+        <div class="kpi-change negative">&#9660; 4.2% vs Q4</div>
+        <div class="kpi-sub">New cohort drag</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Net Take Rate</div>
+        <div class="kpi-value">1.49%</div>
+        <div class="kpi-change negative">&#9660; 0.06pp</div>
+        <div class="kpi-sub">Volume discount tier shift</div>
+      </div>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Merchant Cohort Revenue Retention</div>
+          <span class="card-badge badge-b2b">B2B</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="cohortChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">TPV by Merchant Tier</div>
+          <span class="card-badge badge-b2b">B2B</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="merchantTierChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: B2C ========== -->
+  <div id="tab-b2c" class="tab-content">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Consumer Volume</div>
+        <div class="kpi-value">$740M</div>
+        <div class="kpi-change positive">&#9650; 38.7% vs Q4</div>
+        <div class="kpi-sub">12.1M transactions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Consumer Revenue</div>
+        <div class="kpi-value">$13.4M</div>
+        <div class="kpi-change positive">&#9650; 29.2% vs Q4</div>
+        <div class="kpi-sub">Spreads + on/off ramp</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Wallets</div>
+        <div class="kpi-value">845K</div>
+        <div class="kpi-change positive">&#9650; 198K new</div>
+        <div class="kpi-sub">MAU: 412K (48.8%)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Conversion Funnel</div>
+        <div class="kpi-value">12.4%</div>
+        <div class="kpi-change positive">&#9650; 1.8pp</div>
+        <div class="kpi-sub">Signup → First txn</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">CAC (Blended)</div>
+        <div class="kpi-value">$8.40</div>
+        <div class="kpi-change positive">&#9650; -$1.20</div>
+        <div class="kpi-sub">LTV: $31.92 | Ratio: 3.8x</div>
+      </div>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Consumer Funnel & Conversion</div>
+          <span class="card-badge badge-b2c">B2C</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="funnelChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Wallet Revenue by Product</div>
+          <span class="card-badge badge-b2c">B2C</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="walletRevenueChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: CRYPTO & TREASURY ========== -->
+  <div id="tab-crypto" class="tab-content">
+    <div class="section-title">Crypto Market Impact on P&L</div>
+    <div class="crypto-metrics-row">
+      <div class="crypto-metric">
+        <div class="crypto-metric-label">BTC Price Impact</div>
+        <div class="crypto-metric-val" style="color:var(--accent-green)">+$1.2M</div>
+        <div class="crypto-metric-sub">BTC +18% QTD → higher volumes</div>
+      </div>
+      <div class="crypto-metric">
+        <div class="crypto-metric-label">ETH Gas Fees Impact</div>
+        <div class="crypto-metric-val" style="color:var(--accent-red)">-$680K</div>
+        <div class="crypto-metric-sub">Avg gas: 42 gwei (+62% QoQ)</div>
+      </div>
+      <div class="crypto-metric">
+        <div class="crypto-metric-label">FX / Stablecoin Spread</div>
+        <div class="crypto-metric-val" style="color:var(--accent-amber)">$920K</div>
+        <div class="crypto-metric-sub">USDT/USDC depeg spread income</div>
+      </div>
+      <div class="crypto-metric">
+        <div class="crypto-metric-label">Liquidity Provider Cost</div>
+        <div class="crypto-metric-val" style="color:var(--accent-red)">-$1.1M</div>
+        <div class="crypto-metric-sub">3 new LP agreements Q1</div>
+      </div>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Token Price vs Revenue Correlation</div>
+          <span class="card-badge badge-crypto">Crypto</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="tokenRevenueChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Network Fee & Settlement Cost Breakdown</div>
+          <span class="card-badge badge-crypto">Crypto</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="networkFeesChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Treasury & Hedging Exposure</div>
+    <div class="crypto-metrics-row">
+      <div class="crypto-metric">
+        <div class="crypto-metric-label">Crypto Holdings</div>
+        <div class="crypto-metric-val">$14.2M</div>
+        <div class="crypto-metric-sub">BTC 42% | ETH 31% | SOL 12% | Other 15%</div>
+      </div>
+      <div class="crypto-metric">
+        <div class="crypto-metric-label">Hedging P&L</div>
+        <div class="crypto-metric-val" style="color:var(--accent-green)">+$340K</div>
+        <div class="crypto-metric-sub">72% of exposure hedged via perps</div>
+      </div>
+      <div class="crypto-metric">
+        <div class="crypto-metric-label">Settlement Float</div>
+        <div class="crypto-metric-val">$6.8M</div>
+        <div class="crypto-metric-sub">Avg settlement: 1.4 days</div>
+      </div>
+      <div class="crypto-metric">
+        <div class="crypto-metric-label">Net FX Exposure</div>
+        <div class="crypto-metric-val" style="color:var(--accent-amber)">$2.1M</div>
+        <div class="crypto-metric-sub">EUR 38% | GBP 24% | AED 22%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: VARIANCE ANALYSIS ========== -->
+  <div id="tab-variance" class="tab-content">
+    <div class="section-title">P&L Variance — Q1 2026 Actual vs Budget</div>
+    <div class="card" style="margin-bottom: 24px;">
+      <table class="variance-table">
+        <thead>
+          <tr>
+            <th>Line Item</th>
+            <th>Budget</th>
+            <th>Actual</th>
+            <th>Variance</th>
+            <th>Var %</th>
+            <th>Commentary</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Processing Volume</td>
+            <td>$2.18B</td>
+            <td>$2.41B</td>
+            <td class="var-positive">+$230M</td>
+            <td class="var-positive">+10.6%</td>
+            <td class="commentary">BTC rally drove 18% surge in on-ramp volumes; B2C wallet activations exceeded plan by 32%</td>
+          </tr>
+          <tr>
+            <td>Gross Revenue</td>
+            <td>$35.0M</td>
+            <td>$38.2M</td>
+            <td class="var-positive">+$3.2M</td>
+            <td class="var-positive">+9.1%</td>
+            <td class="commentary">Volume upside partially offset by lower blended take rate (-0.06pp) from enterprise tier shifts</td>
+          </tr>
+          <tr>
+            <td>Network / Gas Fees</td>
+            <td>($5.8M)</td>
+            <td>($7.1M)</td>
+            <td class="var-negative">-$1.3M</td>
+            <td class="var-negative">-22.4%</td>
+            <td class="commentary">Ethereum gas spike +62% QoQ; partial mitigation via L2 routing (Arbitrum, Polygon)</td>
+          </tr>
+          <tr>
+            <td>LP & Settlement Costs</td>
+            <td>($4.2M)</td>
+            <td>($4.6M)</td>
+            <td class="var-negative">-$0.4M</td>
+            <td class="var-negative">-9.5%</td>
+            <td class="commentary">3 new LP onboardings with front-loaded integration costs; normalize by Q2</td>
+          </tr>
+          <tr>
+            <td style="font-weight:700">Gross Profit</td>
+            <td>$16.0M</td>
+            <td>$15.9M</td>
+            <td class="var-negative">-$0.1M</td>
+            <td class="var-negative">-0.6%</td>
+            <td class="commentary">Revenue beat absorbed by infra cost overruns; margin compressed 1.8pp to 62.3%</td>
+          </tr>
+          <tr>
+            <td>Sales & Marketing</td>
+            <td>($5.4M)</td>
+            <td>($5.1M)</td>
+            <td class="var-positive">+$0.3M</td>
+            <td class="var-positive">+5.6%</td>
+            <td class="commentary">CAC improvement from organic virality; referral program outperformed paid by 2.1x</td>
+          </tr>
+          <tr>
+            <td>Engineering & Product</td>
+            <td>($6.2M)</td>
+            <td>($6.0M)</td>
+            <td class="var-positive">+$0.2M</td>
+            <td class="var-positive">+3.2%</td>
+            <td class="commentary">2 hires deferred to Q2; contractor costs came in under estimate</td>
+          </tr>
+          <tr>
+            <td>G&A</td>
+            <td>($2.8M)</td>
+            <td>($3.0M)</td>
+            <td class="var-negative">-$0.2M</td>
+            <td class="var-negative">-7.1%</td>
+            <td class="commentary">Compliance team expansion for MiCA readiness + legal advisory for 2 new jurisdictions</td>
+          </tr>
+          <tr style="background: var(--bg-surface);">
+            <td style="font-weight:700; font-size:13px;">EBITDA</td>
+            <td style="font-weight:700;">$1.6M</td>
+            <td style="font-weight:700;">$1.8M</td>
+            <td class="var-positive" style="font-weight:700;">+$0.2M</td>
+            <td class="var-positive" style="font-weight:700;">+12.5%</td>
+            <td class="commentary" style="font-weight:600;">EBITDA margin 4.7% vs 4.6% budget — positive but thin; scale leverage expected H2</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">Revenue Variance Bridge</div>
+    <div class="card">
+      <div class="chart-container">
+        <canvas id="varianceBridgeChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB: SCENARIO PLANNING ========== -->
+  <div id="tab-scenarios" class="tab-content">
+    <div class="section-title">FY 2026 Scenario Analysis — Crypto Market Sensitivity</div>
+    <div class="scenario-grid">
+      <div class="scenario-card scenario-bear">
+        <h4>Bear Case</h4>
+        <div class="scenario-desc">BTC -40%, regulatory tightening, volume contraction</div>
+        <div class="scenario-value">$112M</div>
+        <div class="scenario-label">Annual Revenue</div>
+        <div style="margin-top:12px; font-size: 12px; color: var(--text-secondary);">
+          <div>Processing Volume: $6.2B</div>
+          <div>Gross Margin: 58.4%</div>
+          <div>EBITDA: -$4.2M</div>
+          <div style="color: var(--accent-red); font-weight:600; margin-top:6px;">Cash runway: 14 months</div>
+        </div>
+      </div>
+      <div class="scenario-card scenario-base">
+        <h4>Base Case</h4>
+        <div class="scenario-desc">BTC sideways ±15%, steady growth, MiCA compliance</div>
+        <div class="scenario-value">$168M</div>
+        <div class="scenario-label">Annual Revenue</div>
+        <div style="margin-top:12px; font-size: 12px; color: var(--text-secondary);">
+          <div>Processing Volume: $10.4B</div>
+          <div>Gross Margin: 63.1%</div>
+          <div>EBITDA: $12.8M</div>
+          <div style="color: var(--accent-blue); font-weight:600; margin-top:6px;">Breakeven: Month 6</div>
+        </div>
+      </div>
+      <div class="scenario-card scenario-bull">
+        <h4>Bull Case</h4>
+        <div class="scenario-desc">BTC +80%, ETF inflows, institutional adoption surge</div>
+        <div class="scenario-value">$248M</div>
+        <div class="scenario-label">Annual Revenue</div>
+        <div style="margin-top:12px; font-size: 12px; color: var(--text-secondary);">
+          <div>Processing Volume: $16.8B</div>
+          <div>Gross Margin: 66.2%</div>
+          <div>EBITDA: $38.4M</div>
+          <div style="color: var(--accent-green); font-weight:600; margin-top:6px;">Cash positive: Month 3</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Revenue Sensitivity to BTC Price</div>
+          <span class="card-badge badge-crypto">Scenario</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="sensitivityChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Quarterly Revenue Path by Scenario</div>
+          <span class="card-badge badge-crypto">Scenario</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="scenarioPathChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WATERMARK -->
+<div class="watermark">
+  <strong>FP&A Dashboard Prototype</strong> &nbsp;|&nbsp; Built by Darshan Majithia, CA &nbsp;|&nbsp; Portfolio: darshanmajithia.github.io
+</div>
+
+<script>
+// ===== UTILITIES =====
+Chart.defaults.color = '#94A3B8';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.plugins.legend.labels.boxWidth = 12;
+Chart.defaults.plugins.legend.labels.padding = 16;
+
+const gridColor = 'rgba(30,41,59,0.8)';
+
+function setPeriod(btn) {
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function switchTab(tabId, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  el.classList.add('active');
+}
+
+// ===== OVERVIEW CHARTS =====
+
+// Revenue & Volume Trend
+new Chart(document.getElementById('revenueVolumeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar (proj)'],
+    datasets: [
+      {
+        label: 'Volume ($B)',
+        data: [0.52, 0.58, 0.61, 0.64, 0.70, 0.78, 0.76, 0.82, 0.83],
+        backgroundColor: 'rgba(59,130,246,0.25)',
+        borderColor: '#3B82F6',
+        borderWidth: 1,
+        borderRadius: 4,
+        yAxisID: 'y'
+      },
+      {
+        label: 'Net Revenue ($M)',
+        data: [8.1, 9.0, 9.4, 9.8, 10.6, 11.9, 11.8, 12.8, 13.6],
+        type: 'line',
+        borderColor: '#10B981',
+        backgroundColor: 'rgba(16,185,129,0.1)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: '#10B981',
+        yAxisID: 'y1'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: { grid: { color: gridColor }, ticks: { callback: v => '$' + v + 'B' } },
+      y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => '$' + v + 'M' } },
+      x: { grid: { color: gridColor } }
+    }
+  }
+});
+
+// Revenue Mix Doughnut
+new Chart(document.getElementById('revenueMixChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['B2B Processing Fees','B2B Spreads','B2C On/Off Ramp','B2C Wallet Fees','B2C Spreads','Treasury / Float'],
+    datasets: [{
+      data: [16.2, 8.6, 5.8, 3.4, 4.2, 2.1],
+      backgroundColor: ['#3B82F6','#60A5FA','#8B5CF6','#A78BFA','#C4B5FD','#06B6D4'],
+      borderWidth: 0,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '62%',
+    plugins: {
+      legend: { position: 'right', labels: { font: { size: 11 }, padding: 10 } }
+    }
+  }
+});
+
+// Unit Economics
+new Chart(document.getElementById('unitEconChart'), {
+  type: 'bar',
+  data: {
+    labels: ['B2B Enterprise','B2B SMB','B2C Wallet','B2C On-Ramp'],
+    datasets: [
+      {
+        label: 'Revenue / User ($)',
+        data: [18200, 4800, 15.8, 22.4],
+        backgroundColor: 'rgba(59,130,246,0.7)',
+        borderRadius: 4,
+        yAxisID: 'y'
+      },
+      {
+        label: 'CAC ($)',
+        data: [4200, 1100, 8.4, 6.2],
+        backgroundColor: 'rgba(239,68,68,0.7)',
+        borderRadius: 4,
+        yAxisID: 'y'
+      },
+      {
+        label: 'LTV/CAC Ratio',
+        data: [4.3, 3.1, 3.8, 4.6],
+        type: 'line',
+        borderColor: '#F59E0B',
+        pointBackgroundColor: '#F59E0B',
+        pointRadius: 6,
+        yAxisID: 'y1',
+        tension: 0.3
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: { type: 'logarithmic', grid: { color: gridColor }, ticks: { callback: v => '$' + v.toLocaleString() } },
+      y1: { position: 'right', grid: { drawOnChartArea: false }, min: 0, max: 6, ticks: { callback: v => v + 'x' } },
+      x: { grid: { color: gridColor } }
+    }
+  }
+});
+
+// Margin Waterfall
+new Chart(document.getElementById('marginWaterfallChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Budget GM','Volume Upside','Take Rate','Network Fees','LP Costs','Actual GM'],
+    datasets: [{
+      data: [
+        [0, 64.1],
+        [64.1, 66.4],
+        [66.4, 65.2],
+        [65.2, 63.1],
+        [63.1, 62.3],
+        [0, 62.3]
+      ],
+      backgroundColor: [
+        'rgba(59,130,246,0.7)',
+        'rgba(16,185,129,0.7)',
+        'rgba(239,68,68,0.7)',
+        'rgba(239,68,68,0.7)',
+        'rgba(239,68,68,0.7)',
+        'rgba(139,92,246,0.7)'
+      ],
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 55, max: 70, grid: { color: gridColor }, ticks: { callback: v => v + '%' } },
+      x: { grid: { color: gridColor } }
+    }
+  }
+});
+
+// ===== B2B CHARTS =====
+
+// Cohort Retention
+new Chart(document.getElementById('cohortChart'), {
+  type: 'line',
+  data: {
+    labels: ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'],
+    datasets: [
+      { label: 'Q1 2025', data: [100,96,93,91,89,88,86,85,84,83,82,81], borderColor: '#64748B', tension: 0.3, pointRadius: 2 },
+      { label: 'Q2 2025', data: [100,97,94,92,90,89,88,87,86,85], borderColor: '#8B5CF6', tension: 0.3, pointRadius: 2 },
+      { label: 'Q3 2025', data: [100,97,95,93,92,91,90], borderColor: '#3B82F6', tension: 0.3, pointRadius: 2 },
+      { label: 'Q4 2025', data: [100,98,96,94], borderColor: '#06B6D4', tension: 0.3, pointRadius: 3 },
+      { label: 'Q1 2026', data: [100,98], borderColor: '#10B981', borderWidth: 3, tension: 0.3, pointRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: { min: 75, max: 102, grid: { color: gridColor }, ticks: { callback: v => v + '%' } },
+      x: { grid: { color: gridColor } }
+    }
+  }
+});
+
+// Merchant Tier
+new Chart(document.getElementById('merchantTierChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Enterprise (>$10M/mo)','Mid-Market ($1-10M)','SMB ($100K-1M)','Micro (<$100K)'],
+    datasets: [
+      { label: 'TPV ($M)', data: [820, 510, 260, 80], backgroundColor: 'rgba(59,130,246,0.7)', borderRadius: 4 },
+      { label: 'Revenue ($M)', data: [10.2, 8.1, 4.8, 1.7], backgroundColor: 'rgba(16,185,129,0.7)', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { callback: v => '$' + v + 'M' } },
+      y: { grid: { color: gridColor } }
+    }
+  }
+});
+
+// ===== B2C CHARTS =====
+
+// Funnel
+new Chart(document.getElementById('funnelChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Signups','KYC Complete','First Deposit','First Txn','Repeat User','Power User'],
+    datasets: [{
+      label: 'Users (K)',
+      data: [198, 142, 98, 62, 38, 14],
+      backgroundColor: ['rgba(139,92,246,0.9)','rgba(139,92,246,0.75)','rgba(139,92,246,0.6)','rgba(139,92,246,0.45)','rgba(139,92,246,0.35)','rgba(139,92,246,0.25)'],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: gridColor }, ticks: { callback: v => v + 'K' } },
+      x: { grid: { color: gridColor } }
+    }
+  }
+});
+
+// Wallet Revenue
+new Chart(document.getElementById('walletRevenueChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan','Feb','Mar (proj)'],
+    datasets: [
+      { label: 'On-Ramp', data: [1.8, 2.0, 2.1], backgroundColor: '#8B5CF6', borderRadius: 4 },
+      { label: 'Off-Ramp', data: [1.1, 1.2, 1.4], backgroundColor: '#A78BFA', borderRadius: 4 },
+      { label: 'Swap Spreads', data: [0.8, 0.9, 1.0], backgroundColor: '#C4B5FD', borderRadius: 4 },
+      { label: 'Wallet Fees', data: [0.4, 0.4, 0.3], backgroundColor: '#DDD6FE', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      y: { stacked: true, grid: { color: gridColor }, ticks: { callback: v => '$' + v + 'M' } },
+      x: { stacked: true, grid: { color: gridColor } }
+    }
+  }
+});
+
+// ===== CRYPTO CHARTS =====
+
+// Token Price vs Revenue
+new Chart(document.getElementById('tokenRevenueChart'), {
+  type: 'line',
+  data: {
+    labels: ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'],
+    datasets: [
+      {
+        label: 'BTC Price ($K)',
+        data: [56, 58, 62, 67, 72, 94, 92, 98, 104],
+        borderColor: '#F59E0B',
+        backgroundColor: 'rgba(245,158,11,0.1)',
+        fill: true,
+        tension: 0.3,
+        yAxisID: 'y'
+      },
+      {
+        label: 'Monthly Revenue ($M)',
+        data: [8.1, 9.0, 9.4, 9.8, 10.6, 11.9, 11.8, 12.8, 13.6],
+        borderColor: '#3B82F6',
+        backgroundColor: 'rgba(59,130,246,0.1)',
+        fill: true,
+        tension: 0.3,
+        yAxisID: 'y1'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: { grid: { color: gridColor }, ticks: { callback: v => '$' + v + 'K' } },
+      y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => '$' + v + 'M' } },
+      x: { grid: { color: gridColor } }
+    }
+  }
+});
+
+// Network Fees
+new Chart(document.getElementById('networkFeesChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Ethereum','Bitcoin','Solana','Polygon','Arbitrum','Other L2s'],
+    datasets: [
+      { label: 'Network Fees ($K)', data: [3200, 1800, 420, 280, 340, 460], backgroundColor: 'rgba(239,68,68,0.7)', borderRadius: 4 },
+      { label: 'Settlement Cost ($K)', data: [1100, 800, 180, 120, 160, 240], backgroundColor: 'rgba(245,158,11,0.7)', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: { grid: { color: gridColor }, ticks: { callback: v => '$' + (v/1000) + 'M' } },
+      x: { grid: { color: gridColor } }
+    }
+  }
+});
+
+// ===== VARIANCE BRIDGE CHART =====
+new Chart(document.getElementById('varianceBridgeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Budget Revenue','Volume Upside','B2C Growth','Take Rate Impact','Actual Revenue'],
+    datasets: [{
+      data: [
+        [0, 35.0],
+        [35.0, 37.8],
+        [37.8, 39.6],
+        [39.6, 38.2],
+        [0, 38.2]
+      ],
+      backgroundColor: [
+        'rgba(59,130,246,0.7)',
+        'rgba(16,185,129,0.7)',
+        'rgba(16,185,129,0.7)',
+        'rgba(239,68,68,0.7)',
+        'rgba(139,92,246,0.7)'
+      ],
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 30, max: 42, grid: { color: gridColor }, ticks: { callback: v => '$' + v + 'M' } },
+      x: { grid: { color: gridColor } }
+    }
+  }
+});
+
+// ===== SCENARIO CHARTS =====
+
+// Sensitivity
+new Chart(document.getElementById('sensitivityChart'), {
+  type: 'line',
+  data: {
+    labels: ['-50%','-40%','-30%','-20%','-10%','0%','+10%','+20%','+30%','+50%','+80%'],
+    datasets: [{
+      label: 'Annual Revenue ($M)',
+      data: [92, 112, 128, 142, 156, 168, 182, 198, 216, 234, 248],
+      borderColor: '#F59E0B',
+      backgroundColor: 'rgba(245,158,11,0.15)',
+      fill: true,
+      tension: 0.4,
+      pointRadius: 5,
+      pointBackgroundColor: function(context) {
+        const i = context.dataIndex;
+        if (i <= 1) return '#EF4444';
+        if (i >= 9) return '#10B981';
+        return '#F59E0B';
+      }
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: gridColor }, ticks: { callback: v => '$' + v + 'M' } },
+      x: { title: { display: true, text: 'BTC Price Change from Current', color: '#64748B' }, grid: { color: gridColor } }
+    }
+  }
+});
+
+// Scenario Paths
+new Chart(document.getElementById('scenarioPathChart'), {
+  type: 'line',
+  data: {
+    labels: ['Q1','Q2','Q3','Q4'],
+    datasets: [
+      { label: 'Bull', data: [38.2, 56, 72, 82], borderColor: '#10B981', borderWidth: 2.5, tension: 0.3, borderDash: [] },
+      { label: 'Base', data: [38.2, 40, 44, 46], borderColor: '#3B82F6', borderWidth: 2.5, tension: 0.3 },
+      { label: 'Bear', data: [38.2, 28, 24, 22], borderColor: '#EF4444', borderWidth: 2.5, tension: 0.3, borderDash: [6,4] }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      y: { grid: { color: gridColor }, ticks: { callback: v => '$' + v + 'M' } },
+      x: { grid: { color: gridColor } }
+    }
+  }
+});
+</script>
+</body>
+</html>
